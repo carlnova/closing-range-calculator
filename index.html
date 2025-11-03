@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closing Range Calculator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        const TrendingUp = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+        );
+        
+        const TrendingDown = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+            </svg>
+        );
+        
+        const Minus = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+            </svg>
+        );
+
+        function ClosingRangeCalculator() {
+            const [high, setHigh] = useState('');
+            const [low, setLow] = useState('');
+            const [close, setClose] = useState('');
+            const [result, setResult] = useState(null);
+
+            const calculateClosingRange = () => {
+                const h = parseFloat(high);
+                const l = parseFloat(low);
+                const c = parseFloat(close);
+
+                if (isNaN(h) || isNaN(l) || isNaN(c)) {
+                    setResult({ error: 'Please enter valid numbers for all fields' });
+                    return;
+                }
+
+                if (h <= l) {
+                    setResult({ error: 'High must be greater than Low' });
+                    return;
+                }
+
+                if (c > h || c < l) {
+                    setResult({ error: 'Close must be between High and Low' });
+                    return;
+                }
+
+                const closingRange = ((c - l) / (h - l)) * 100;
+                
+                let interpretation = '';
+                let strength = '';
+                let IconComponent = null;
+                let color = '';
+
+                if (closingRange > 65) {
+                    interpretation = 'Strong Buyers';
+                    strength = 'Buying pressure dominated. Price closed near the highs.';
+                    IconComponent = TrendingUp;
+                    color = 'text-green-600';
+                } else if (closingRange >= 50) {
+                    interpretation = 'Moderate Buyers';
+                    strength = 'Buyers had slight advantage. Price closed above midpoint.';
+                    IconComponent = TrendingUp;
+                    color = 'text-green-500';
+                } else if (closingRange >= 35) {
+                    interpretation = 'Moderate Sellers';
+                    strength = 'Sellers had slight advantage. Price closed below midpoint.';
+                    IconComponent = TrendingDown;
+                    color = 'text-red-500';
+                } else {
+                    interpretation = 'Strong Sellers';
+                    strength = 'Selling pressure dominated. Price closed near the lows.';
+                    IconComponent = TrendingDown;
+                    color = 'text-red-600';
+                }
+
+                if (closingRange >= 48 && closingRange <= 52) {
+                    interpretation = 'Indecision';
+                    strength = 'Balance between buyers and sellers. No clear dominance.';
+                    IconComponent = Minus;
+                    color = 'text-gray-600';
+                }
+
+                setResult({
+                    closingRange: closingRange.toFixed(2),
+                    interpretation,
+                    strength,
+                    IconComponent,
+                    color
+                });
+            };
+
+            const handleClear = () => {
+                setHigh('');
+                setLow('');
+                setClose('');
+                setResult(null);
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+                    <div className="max-w-2xl mx-auto">
+                        <div className="bg-white rounded-lg shadow-lg p-8">
+                            <h1 className="text-3xl font-bold text-slate-800 mb-2">
+                                Closing Range Calculator
+                            </h1>
+                            <p className="text-slate-600 mb-6">
+                                Measure buyer vs seller strength by analyzing where price closed within the bar's range
+                            </p>
+
+                            <div className="space-y-4 mb-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                                        High
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        value={high}
+                                        onChange={(e) => setHigh(e.target.value)}
+                                        placeholder="Enter high price"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                                        Low
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        value={low}
+                                        onChange={(e) => setLow(e.target.value)}
+                                        placeholder="Enter low price"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                                        Close
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        value={close}
+                                        onChange={(e) => setClose(e.target.value)}
+                                        placeholder="Enter close price"
+                                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={calculateClosingRange}
+                                    className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                                >
+                                    Calculate
+                                </button>
+                                <button
+                                    onClick={handleClear}
+                                    className="px-6 bg-slate-200 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-300 transition-colors"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+
+                            {result && (
+                                <div className="mt-8 pt-6 border-t border-slate-200">
+                                    {result.error ? (
+                                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                                            <p className="text-red-700 font-medium">{result.error}</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-6">
+                                            <div className="text-center">
+                                                <div className="text-5xl font-bold text-slate-800 mb-2">
+                                                    {result.closingRange}%
+                                                </div>
+                                                <div className="text-sm text-slate-500 uppercase tracking-wide">
+                                                    Closing Range
+                                                </div>
+                                            </div>
+
+                                            <div className={`flex flex-col items-center p-6 bg-slate-50 rounded-lg ${result.color}`}>
+                                                <result.IconComponent className="w-12 h-12" />
+                                                <h3 className="text-xl font-bold mt-3 mb-2">
+                                                    {result.interpretation}
+                                                </h3>
+                                                <p className="text-center text-slate-700">
+                                                    {result.strength}
+                                                </p>
+                                            </div>
+
+                                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                                <h4 className="font-semibold text-blue-900 mb-2">Formula Used:</h4>
+                                                <p className="text-sm text-blue-800 font-mono">
+                                                    Closing Range = (Close - Low) / (High - Low) × 100
+                                                </p>
+                                                <p className="text-sm text-blue-800 mt-2">
+                                                    = ({close} - {low}) / ({high} - {low}) × 100 = {result.closingRange}%
+                                                </p>
+                                            </div>
+
+                                            <div className="bg-slate-50 rounded-lg p-4 text-sm text-slate-600">
+                                                <h4 className="font-semibold text-slate-800 mb-2">Quick Guide:</h4>
+                                                <ul className="space-y-1">
+                                                    <li>• <strong>Above 50%:</strong> Buyers stronger (closed near highs)</li>
+                                                    <li>• <strong>Below 50%:</strong> Sellers stronger (closed near lows)</li>
+                                                    <li>• <strong>Around 50%:</strong> Indecision/balance</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-6 text-center text-sm text-slate-500">
+                            Based on "The Trader's Handbook" methodology
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<ClosingRangeCalculator />, document.getElementById('root'));
+    </script>
+</body>
+</html>
+```
+
+4. Scroll down and click **"Commit new file"**
+
+## Step 3: Enable GitHub Pages
+
+1. In your repository, click **"Settings"** (top menu)
+2. Scroll down the left sidebar and click **"Pages"**
+3. Under "Source", select **"Deploy from a branch"**
+4. Under "Branch", select **"main"** and **/root**
+5. Click **"Save"**
+
+## Step 4: Get Your Link
+
+Wait 1-2 minutes, then your calculator will be live at:
+```
+https://carlnova.github.io/closing-range-calculator/
